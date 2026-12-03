@@ -7,6 +7,8 @@ It runs in two modes:
 - **Mock mode** (default, no API key): a local server streams realistic answers and can inject faults on purpose, so every state can be seen and tested.
 - **Claude mode**: set `ANTHROPIC_API_KEY` and the same UI talks to the Claude API (thinking, web search with citations, refusal fallback).
 
+**Live demo: https://alien0728.github.io/ai-chat-demo/** (mock mode; type `/help` to see the fault-injection commands)
+
 There is also a **React 19 version** of this app with the same features and the same end-to-end checks: [ai-chat-demo-react](https://github.com/Alien0728/ai-chat-demo-react) ([live demo](https://alien0728.github.io/ai-chat-demo-react/)).
 
 ![Answer with code, table, formula and sources](docs/answer.png)
@@ -73,6 +75,12 @@ MessageList ◀─ rAF batch ◀─ SSE parser ◀── text/event-stream ◀�
 - **Rendering performance.** Text arrives every few milliseconds. `createFrameBatcher` collects it and updates the message once per animation frame (a timer in background tabs), so Markdown is parsed far less often.
 - **Safety.** Model output is untrusted: raw HTML is disabled in markdown-it and the result is sanitized with DOMPurify before `v-html`. Links open with `rel="noopener noreferrer"`.
 
+## Live demo on GitHub Pages
+
+GitHub Pages only serves static files, so `npm run build:pages` builds a version where the **same Hono app and mock provider run inside the page** (`src/demo/inBrowserServer.ts`): `fetch("/api/...")` is answered by `app.fetch()`, which returns a real streaming `Response`. The client code (SSE parser, timeouts, retries, Stop) is unchanged. The wrapper also makes an aborted request behave like a real network fetch (the body errors on abort), so Stop and the idle timeout work the same way. The e2e script passes against this build too. Claude mode needs the Node server, because the API key must never reach the browser.
+
+Every push to `main` runs the typecheck and tests in GitHub Actions, then deploys the build (`.github/workflows/pages.yml`).
+
 ## Project structure
 
 ```
@@ -93,6 +101,7 @@ e2e/smoke.mjs    Playwright end-to-end checks against the mock server
 | `npm run e2e` | Browser checks of every state (needs `npm run dev` running) |
 | `npm run typecheck` | `vue-tsc` for the app and the server |
 | `npm run build && npm start` | Production build served by the Node server on :8787 |
+| `npm run build:pages` | Static build for GitHub Pages (mock server inside the page) |
 
 ## Not included (yet)
 

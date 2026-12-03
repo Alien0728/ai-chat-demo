@@ -16,7 +16,13 @@ npm test            # Vitest
 npm run typecheck   # vue-tsc for app and server
 npm run e2e         # needs `npm run dev` running; writes e2e/screenshots/
 npm run build && npm start   # production build served by the Node server on :8787
+npm run build:pages          # static GitHub Pages build (base /ai-chat-demo/, mock server runs in the page)
+npx vite preview --mode pages --port 4174   # then: node e2e/smoke.mjs http://localhost:4174/ai-chat-demo/
 ```
+
+`.env` holds a real `ANTHROPIC_API_KEY`. For tests, force mock mode: `ANTHROPIC_API_KEY= PORT=8787 npm run dev`. Never run the e2e script against Claude mode: it sends dozens of requests.
+
+**GitHub Pages:** https://alien0728.github.io/ai-chat-demo/, deployed by `.github/workflows/pages.yml` on every push to `main`. `src/demo/inBrowserServer.ts` (loaded only when `VITE_IN_BROWSER_SERVER=true`, see `.env.pages`) answers same-origin `/api/*` with `app.fetch()` from `server/app.ts`, ties the response to the request's AbortSignal (otherwise Stop shows "cut off"), and records `/api/chat` bodies in `window.__inBrowserRequests` for the e2e script. The React port (`../ai-chat-demo-react`) shares this layer; keep the two in sync.
 
 Before saying a change is done, run `npm test`, `npm run typecheck` and `npm run e2e`. Unit tests alone have missed real browser bugs here (see Gotchas).
 

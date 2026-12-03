@@ -4,6 +4,7 @@ import type { PromptTemplate } from "@/types/chat";
 
 defineProps<{ mode: "mock" | "claude" | null }>();
 const emit = defineEmits<{ pick: [template: PromptTemplate] }>();
+const inBrowser = import.meta.env.VITE_IN_BROWSER_SERVER === "true";
 </script>
 
 <template>
@@ -13,7 +14,8 @@ const emit = defineEmits<{ pick: [template: PromptTemplate] }>();
     </div>
     <h1 class="m-0 text-center text-2xl font-semibold">How can I help you today?</h1>
     <p class="mb-6 mt-1 text-center text-sm text-sub">
-      <template v-if="mode === 'mock'">Demo mode: answers come from a mock server, so no API key is needed.</template>
+      <template v-if="mode === 'mock' && inBrowser">Demo mode: the mock server runs inside this page, so no API key or backend is needed. Try /help.</template>
+      <template v-else-if="mode === 'mock'">Demo mode: answers come from a mock server, so no API key is needed.</template>
       <template v-else>Ask anything, attach files, or start from a template.</template>
     </p>
     <div class="grid w-full max-w-2xl grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">

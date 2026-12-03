@@ -8,6 +8,7 @@
     "dev:server": "tsx watch --env-file-if-exists=.env server/index.ts",
     "dev:web": "vite",
     "build": "vue-tsc -b && vite build",
+    "build:pages": "vue-tsc -b && vite build --mode pages",
     "start": "NODE_ENV=production tsx --env-file-if-exists=.env server/index.ts",
     "typecheck": "vue-tsc -b",
     "test": "vitest run",

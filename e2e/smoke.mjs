@@ -1,5 +1,8 @@
 // End-to-end smoke test against the running dev server (npm run dev) in mock mode.
+// It only uses roles, labels and visible text, so the same script also checks the React version.
 // Usage: node e2e/smoke.mjs [baseUrl]
+//   GitHub Pages build: npm run build:pages && npx vite preview --mode pages, then
+//   node e2e/smoke.mjs http://localhost:4173/ai-chat-demo/
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
@@ -42,6 +45,19 @@ async function send(text) {
 async function waitIdle(timeout = 30_000) {
   await page.getByRole("button", { name: "Send message" }).waitFor({ timeout });
 }
+/** Runs `action` and returns the JSON body of the /api/chat request it made. Works with the Node
+ *  server (network request) and with the GitHub Pages build (answered inside the page). */
+async function captureChatRequest(action) {
+  const inPage = await page.evaluate(() => Array.isArray(window.__inBrowserRequests));
+  if (!inPage) {
+    const [req] = await Promise.all([page.waitForRequest((r) => r.url().endsWith("/api/chat")), action()]);
+    return req.postDataJSON();
+  }
+  const before = await page.evaluate(() => window.__inBrowserRequests.length);
+  await action();
+  await page.waitForFunction((n) => window.__inBrowserRequests.length > n, before);
+  return page.evaluate(() => window.__inBrowserRequests.at(-1));
+}
 async function newChat() {
   await page.getByRole("button", { name: "New chat" }).click();
 }
@@ -80,7 +96,7 @@ await check("streams a rich answer: thinking, code, table, math, image, sources,
   assert(await answer.locator(".code-block .hljs-keyword").count(), "no highlighted code");
   assert(await answer.locator(".table-wrap table").count(), "no table");
   assert(await answer.locator(".katex-display").count(), "no KaTeX formula");
-  assert(await answer.locator('img[src="/demo-chart.svg"]').count(), "no image");
+  assert(await answer.locator('img[src$="/demo-chart.svg"]').count(), "no image");
   assert((await answer.locator("sup.cite a").count()) >= 3, "citation markers not linked");
   assert((await answer.getByText("Sources").count()) === 1, "no source list");
   assert(/\d+ in · \d+ out/.test(await answer.locator("footer").innerText()), "no usage numbers");
@@ -94,11 +110,7 @@ await check("copy-code button copies the code", async () => {
 });
 
 await check("multi-turn: the second request sends the history", async () => {
-  const [req] = await Promise.all([
-    page.waitForRequest((r) => r.url().endsWith("/api/chat")),
-    send("And how do I stop it?"),
-  ]);
-  const body = req.postDataJSON();
+  const body = await captureChatRequest(() => send("And how do I stop it?"));
   assert(body.messages.length === 3, `expected 3 messages, got ${body.messages.length}`);
   assert(body.messages[0].role === "user" && body.messages[1].role === "assistant", "wrong roles");
   await waitIdle();
@@ -215,8 +227,8 @@ await check("file upload: text file chip, token meter grows, server receives it"
   await page.getByText("notes.md").waitFor();
   const after = await page.locator('[role="meter"]').getAttribute("aria-valuenow");
   assert(Number(after) > Number(before) + 500, `meter did not grow (${before} → ${after})`);
-  const [req] = await Promise.all([page.waitForRequest((r) => r.url().endsWith("/api/chat")), send("Summarize this")]);
-  assert(req.postDataJSON().messages[0].attachments?.[0]?.name === "notes.md", "attachment not sent");
+  const body = await captureChatRequest(() => send("Summarize this"));
+  assert(body.messages[0].attachments?.[0]?.name === "notes.md", "attachment not sent");
   await page.getByText(/I received 1 attachment/).waitFor({ timeout: 10_000 });
   await waitIdle();
 });

@@ -143,7 +143,13 @@ function describeAttachments(req: ChatRequest): string {
     "*(The mock model does not read file contents. Connect a real API key to analyse them.)*\n\n---\n\n";
 }
 
-export function createMockProvider(): Provider {
+export interface MockOptions {
+  /** URL prefix for files in public/ (the demo chart). "/" on the Node server, the Vite base on GitHub Pages. */
+  assetBase?: string;
+}
+
+export function createMockProvider({ assetBase = "/" }: MockOptions = {}): Provider {
+  const showcase = SHOWCASE.replace("](/demo-chart.svg)", `](${assetBase}demo-chart.svg)`);
   return {
     mode: "mock",
     models: MODELS,
@@ -193,7 +199,7 @@ export function createMockProvider(): Provider {
       let body: string;
       if (command === "/help") body = HELP;
       else if (command === "/long") body = LONG;
-      else body = describeAttachments(req) + SHOWCASE;
+      else body = describeAttachments(req) + showcase;
 
       const pieces = chunk(body);
       let sent = 0;
@@ -225,7 +231,7 @@ export function createMockProvider(): Provider {
         yield { type: "text", data: { text: piece } };
       }
 
-      if (!truncated && body.endsWith(SHOWCASE)) {
+      if (!truncated && body.endsWith(showcase)) {
         for (const source of SOURCES) yield { type: "source", data: source };
       }
 
