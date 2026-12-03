@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" font-family="system-ui, sans-serif">
+  <rect width="640" height="300" rx="12" fill="#f6f7fb"/>
+  <text x="32" y="44" font-size="18" font-weight="600" fill="#1f2330">Renders per second while streaming</text>
+  <g stroke="#dfe2ea"><line x1="60" y1="250" x2="610" y2="250"/><line x1="60" y1="190" x2="610" y2="190"/><line x1="60" y1="130" x2="610" y2="130"/><line x1="60" y1="70" x2="610" y2="70"/></g>
+  <g font-size="12" fill="#6b7080" text-anchor="end"><text x="52" y="254">0</text><text x="52" y="194">20</text><text x="52" y="134">40</text><text x="52" y="74">60</text></g>
+  <rect x="120" y="76" width="140" height="174" rx="6" fill="#ef6b6b"/>
+  <rect x="380" y="214" width="140" height="36" rx="6" fill="#6d5efc"/>
+  <g font-size="14" fill="#1f2330" text-anchor="middle"><text x="190" y="276">Every token (≈58/s)</text><text x="450" y="276">Once per frame, batched (≈12/s)</text></g>
+</svg>

@@ -1,0 +1,44 @@
+{
+  "name": "ai-chat-demo",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -k -n server,web -c blue,green \"npm:dev:server\" \"npm:dev:web\"",
+    "dev:server": "tsx watch --env-file-if-exists=.env server/index.ts",
+    "dev:web": "vite",
+    "build": "vue-tsc -b && vite build",
+    "start": "NODE_ENV=production tsx --env-file-if-exists=.env server/index.ts",
+    "typecheck": "vue-tsc -b",
+    "test": "vitest run",
+    "e2e": "node e2e/smoke.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
+    "@hono/node-server": "^2.1.11",
+    "@vscode/markdown-it-katex": "^1.1.2",
+    "dompurify": "^3.5.0",
+    "highlight.js": "^11.12.0",
+    "hono": "^4.13.23",
+    "katex": "^0.19.1",
+    "markdown-it": "^15.0.3",
+    "pinia": "^4.1.0",
+    "vue": "^3.5.46"
+  },
+  "devDependencies": {
+    "@iconify-json/lucide": "^1.2.163",
+    "@types/markdown-it": "^14.2.0",
+    "@types/node": "^26.6.11",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "@vue/tsconfig": "^0.9.1",
+    "concurrently": "^10.1.0",
+    "jsdom": "^29.1.1",
+    "playwright": "^1.62.1",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "unocss": "^66.13.0",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.3.14"
+  }
+}
